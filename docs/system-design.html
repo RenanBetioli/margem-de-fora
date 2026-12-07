@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Arquitetura local-first do cotador de propostas internacionais Margem de Fora.">
+  <title>Margem de Fora — system design</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f5f5;
+      --paper-2: #ececec;
+      --ink: #2d3142;
+      --ink-strong: #111111;
+      --muted: #4f5d75;
+      --soft: #7a8399;
+      --rule: rgba(45,49,66,0.12);
+      --rule-solid: #bfc0c0;
+      --accent: #eb6c36;
+      --accent-tint: rgba(235,108,54,0.08);
+      --link: #2e5aa8;
+      font-family: 'Geist', system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); }
+    main { max-width: 1360px; margin-inline: auto; padding: 32px 40px 28px; }
+    .eyebrow, .meta, .legend-label, .node-tag, .arrow-label, .footer-note {
+      font-family: 'Geist Mono', ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .eyebrow { color: var(--muted); font-size: 8px; font-weight: 500; }
+    h1 { margin: 12px 0 8px; color: var(--ink); font: 400 28px/1.08 'Instrument Serif', Georgia, serif; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 18px; }
+    .intro-copy { max-width: 720px; }
+    .intro p { margin: 0; max-width: 68ch; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .meta { flex: 0 0 auto; color: var(--soft); font-size: 8px; text-align: right; line-height: 1.7; }
+    .diagram-scroller { width: 100%; overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 1280px; height: auto; }
+    .footer-note { margin-top: 12px; color: var(--soft); font-size: 8px; letter-spacing: 0.08em; }
+    @media (max-width: 720px) {
+      main { padding: 24px 20px; }
+      .intro { align-items: start; flex-direction: column; gap: 12px; }
+      .meta { text-align: left; }
+    }
+    @media print {
+      main { max-width: none; padding: 0; }
+      .diagram-scroller { overflow: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <section class="intro-copy">
+        <div class="eyebrow">System design · local-first</div>
+        <h1>Margem de Fora — desenho do sistema</h1>
+        <p>Inputs e simulações ficam no navegador. O serviço externo recebe somente o par de moedas para devolver uma taxa de referência e sua data.</p>
+      </section>
+      <div class="meta">React + TypeScript<br>Sem backend · sem conta · sem chave</div>
+    </header>
+
+    <div class="diagram-scroller">
+      <svg viewBox="0 0 1280 720" role="img" aria-labelledby="system-design-title system-design-desc">
+        <title id="system-design-title">Arquitetura do Margem de Fora</title>
+        <desc id="system-design-desc">A pessoa informa uma meta líquida no navegador; cálculo e armazenamento ficam locais, enquanto somente o par de moedas consulta uma taxa de referência no Frankfurter.</desc>
+        <defs>
+          <marker id="system-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="system-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+        <rect width="1280" height="720" fill="#f5f5f5"/>
+
+        <!-- Browser trust zone -->
+        <rect x="244" y="178" width="528" height="392" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+        <rect x="264" y="182" width="150" height="14" rx="2" fill="#f5f5f5"/>
+        <text x="270" y="192" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.12em">NO NAVEGADOR</text>
+
+        <!-- Connectors are drawn before nodes -->
+        <path d="M190 300 H280" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#system-arrow)"/>
+        <rect x="213" y="282" width="46" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="236" y="291" class="arrow-label" text-anchor="middle" fill="#7a8399" font-size="8">INPUT</text>
+
+        <path d="M470 276 H540" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#system-arrow-link)"/>
+        <rect x="488" y="258" width="34" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="505" y="267" class="arrow-label" text-anchor="middle" fill="#7a8399" font-size="8">PAIR</text>
+        <path d="M540 324 H470" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#system-arrow)"/>
+        <rect x="488" y="306" width="34" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="505" y="315" class="arrow-label" text-anchor="middle" fill="#7a8399" font-size="8">RATE</text>
+
+        <path d="M730 276 H990" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#system-arrow-link)"/>
+        <rect x="824" y="258" width="72" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="860" y="267" class="arrow-label" text-anchor="middle" fill="#7a8399" font-size="8">GET RATE</text>
+        <path d="M990 324 H730" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#system-arrow)"/>
+        <rect x="822" y="306" width="76" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="860" y="315" class="arrow-label" text-anchor="middle" fill="#7a8399" font-size="8">RATE + DATE</text>
+
+        <path d="M375 350 V440" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#system-arrow)"/>
+        <rect x="390" y="382" width="42" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="411" y="391" class="arrow-label" text-anchor="middle" fill="#7a8399" font-size="8">CALC</text>
+
+        <path d="M470 462 H540" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#system-arrow)"/>
+        <rect x="488" y="444" width="34" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="505" y="453" class="arrow-label" text-anchor="middle" fill="#7a8399" font-size="8">SAVE</text>
+        <path d="M540 498 H470" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#system-arrow)"/>
+        <rect x="488" y="480" width="34" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="505" y="489" class="arrow-label" text-anchor="middle" fill="#7a8399" font-size="8">LOAD</text>
+
+        <!-- Person -->
+        <rect x="40" y="250" width="150" height="100" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="250" width="150" height="100" rx="6" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
+        <rect x="52" y="260" width="44" height="14" rx="2" fill="transparent" stroke="rgba(79,93,117,0.40)" stroke-width="0.8"/>
+        <text x="74" y="270" text-anchor="middle" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.08em">INPUT</text>
+        <text x="115" y="308" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Freelancer</text>
+        <text x="115" y="326" text-anchor="middle" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">meta + premissas</text>
+
+        <!-- Browser UI -->
+        <rect x="280" y="250" width="190" height="100" rx="6" fill="#f5f5f5"/>
+        <rect x="280" y="250" width="190" height="100" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="292" y="260" width="30" height="14" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="307" y="270" text-anchor="middle" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.08em">UI</text>
+        <text x="375" y="308" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Área de cotação</text>
+        <text x="375" y="326" text-anchor="middle" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">inputs no navegador</text>
+
+        <!-- Quote engine -->
+        <rect x="280" y="440" width="190" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="280" y="440" width="190" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="292" y="450" width="54" height="14" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="319" y="460" text-anchor="middle" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.08em">DOMAIN</text>
+        <text x="375" y="488" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Núcleo de cálculo</text>
+        <text x="375" y="506" text-anchor="middle" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">meta · taxas · bruto</text>
+
+        <!-- Rate adapter: the one focal node -->
+        <rect x="540" y="250" width="190" height="100" rx="6" fill="#f5f5f5"/>
+        <rect x="540" y="250" width="190" height="100" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.2"/>
+        <rect x="552" y="260" width="58" height="14" rx="2" fill="transparent" stroke="rgba(235,108,54,0.50)" stroke-width="0.8"/>
+        <text x="581" y="270" text-anchor="middle" fill="#eb6c36" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.08em">CLIENT</text>
+        <text x="635" y="308" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Cliente de taxa</text>
+        <text x="635" y="326" text-anchor="middle" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">par de moedas · sem valor</text>
+
+        <!-- Local browser storage -->
+        <rect x="540" y="440" width="190" height="80" rx="6" fill="#f5f5f5"/>
+        <rect x="540" y="440" width="190" height="80" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="552" y="450" width="50" height="14" rx="2" fill="transparent" stroke="rgba(79,93,117,0.40)" stroke-width="0.8"/>
+        <text x="577" y="460" text-anchor="middle" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.08em">STORE</text>
+        <text x="635" y="488" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Storage local</text>
+        <text x="635" y="506" text-anchor="middle" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">taxa cache · histórico</text>
+
+        <!-- External provider -->
+        <rect x="990" y="250" width="220" height="100" rx="6" fill="#f5f5f5"/>
+        <rect x="990" y="250" width="220" height="100" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="1002" y="260" width="68" height="14" rx="2" fill="transparent" stroke="rgba(46,90,168,0.40)" stroke-width="0.8"/>
+        <text x="1036" y="270" text-anchor="middle" fill="#2e5aa8" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.08em">EXTERNAL</text>
+        <text x="1100" y="308" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif">Frankfurter API</text>
+        <text x="1100" y="326" text-anchor="middle" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">taxa + data de referência</text>
+
+        <!-- Privacy callout -->
+        <rect x="910" y="412" width="300" height="74" rx="6" fill="#ececec" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+        <text x="930" y="438" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.12em">PRIVACIDADE POR DESENHO</text>
+        <text x="930" y="462" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', Georgia, serif">Só o par de moedas atravessa a fronteira.</text>
+
+        <!-- Legend strip -->
+        <line x1="40" y1="630" x2="1240" y2="630" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+        <text x="40" y="658" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LEGENDA</text>
+        <rect x="145" y="646" width="14" height="14" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
+        <text x="168" y="657" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">pessoa / entrada</text>
+        <rect x="330" y="646" width="14" height="14" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="353" y="657" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">módulo local</text>
+        <rect x="490" y="646" width="14" height="14" rx="2" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.2"/>
+        <text x="513" y="657" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">integração principal</text>
+        <rect x="700" y="646" width="14" height="14" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="723" y="657" fill="#4f5d75" font-size="9" font-family="'Geist', sans-serif">serviço externo</text>
+        <text x="1240" y="657" text-anchor="end" fill="#7a8399" font-size="8" font-family="'Geist Mono', monospace">V1 · SEM BACKEND</text>
+      </svg>
+    </div>
+    <footer class="footer-note">Os cálculos de margem são locais; a taxa externa é apenas referência e pode não coincidir com o valor final da instituição financeira.</footer>
+  </main>
+</body>
+</html>

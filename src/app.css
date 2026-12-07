@@ -1,0 +1,117 @@
+/* Page-only composition: Astryx owns controls, spacing, and semantic colors. */
+.page-layout {
+  min-height: 100svh;
+  padding-block: var(--spacing-4) var(--spacing-6);
+}
+
+.site-header {
+  padding-block-end: var(--spacing-3);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.brand-lockup {
+  min-width: 0;
+}
+
+.intro-copy {
+  max-width: 48ch;
+}
+
+.hero-title {
+  max-width: 22ch;
+  text-wrap: balance;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.input-column {
+  min-width: 0;
+}
+
+.form-panel,
+.result-panel {
+  min-width: 0;
+}
+
+.quote-hero {
+  padding: var(--spacing-4);
+  border-inline-start: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+}
+
+.quote-amount {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.rate-strip {
+  padding: var(--spacing-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+
+.breakdown-row {
+  padding-block: var(--spacing-0-5);
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdown-row-strong {
+  padding-block-start: var(--spacing-3);
+  border-top: var(--border-width) solid var(--color-border-emphasized);
+}
+
+.fine-print {
+  max-width: 58ch;
+}
+
+.history-section {
+  padding-block-start: var(--spacing-2);
+}
+
+.history-list {
+  display: grid;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  padding-block: var(--spacing-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.history-item:last-child {
+  border-bottom: 0;
+}
+
+.history-row {
+  min-width: 0;
+}
+
+.privacy-footer {
+  padding-block-start: var(--spacing-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+@media (max-width: 44rem) {
+  .page-layout {
+    padding-block-start: var(--spacing-2);
+  }
+
+  .hero-title {
+    max-width: 18ch;
+  }
+
+  .quote-hero {
+    padding: var(--spacing-3);
+  }
+
+  .privacy-footer {
+    align-items: flex-start;
+  }
+}
